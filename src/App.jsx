@@ -6,9 +6,7 @@ import {
   useLocation,
 } from 'react-router-dom';
 import { HostelProvider } from './context/HostelContext';
-import Navbar from './components/Navbar';
-import Footer from './components/Footer';
-import AIChatDrawer from './components/AIChatDrawer';
+import AppLayout from './layouts/AppLayout';
 import HomePage from './pages/HomePage';
 import RoomsPage from './pages/RoomsPage';
 import BookPage from './pages/BookPage';
@@ -28,20 +26,16 @@ export default function App() {
     <HostelProvider>
       <BrowserRouter>
         <ScrollToTop />
-        <div className="flex min-h-screen flex-col bg-[#FAFAF9] text-[#0F172A]">
-          <Navbar />
-          <main className="flex-1">
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/rooms" element={<RoomsPage />} />
-              <Route path="/book" element={<BookPage />} />
-              <Route path="/my-stay" element={<MyStayPage />} />
-              <Route path="/admin" element={<AdminPage />} />
-            </Routes>
-          </main>
-          <Footer />
-          <AIChatDrawer />
-        </div>
+        <Routes>
+          <Route element={<AppLayout />}>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/rooms" element={<RoomsPage />} />
+            <Route path="/book" element={<BookPage />} />
+            <Route path="/my-stay" element={<MyStayPage />} />
+            <Route path="/admin" element={<AdminPage />} />
+            <Route path="/admin/residents" element={<AdminPage />} />
+          </Route>
+        </Routes>
       </BrowserRouter>
     </HostelProvider>
   );

@@ -12,6 +12,8 @@ const HostelContext = createContext(null);
 const USD_EXCHANGE_RATE = 0.012; // Approx ₹1 -> $0.012 for dual-currency display
 
 export function HostelProvider({ children }) {
+  const [activeRole, setActiveRole] = useState('guest'); // 'guest' | 'admin'
+  const [isAiDrawerOpen, setIsAiDrawerOpen] = useState(false);
   const [currency, setCurrency] = useState('INR'); // 'INR' | 'USD'
   const [rooms, setRooms] = useState(INITIAL_ROOMS);
   const [selectedBeds, setSelectedBeds] = useState([]);
@@ -225,7 +227,31 @@ export function HostelProvider({ children }) {
     );
   };
 
+  // Warden quick-action on /rooms: vacate an occupied bed or assign a walk-in resident
+  const toggleBedOccupancyAdmin = (roomId, bedId, residentName = 'Walk-In Resident') => {
+    setRooms((prev) =>
+      prev.map((room) =>
+        room.id !== roomId
+          ? room
+          : {
+              ...room,
+              beds: room.beds.map((bed) =>
+                bed.id !== bedId
+                  ? bed
+                  : bed.status === 'occupied'
+                  ? { ...bed, status: 'available', resident: undefined }
+                  : { ...bed, status: 'occupied', resident: residentName }
+              ),
+            }
+      )
+    );
+  };
+
   const value = {
+    activeRole,
+    setActiveRole,
+    isAiDrawerOpen,
+    setIsAiDrawerOpen,
     currency,
     setCurrency,
     formatPrice,
@@ -247,6 +273,7 @@ export function HostelProvider({ children }) {
     residents,
     assignResidentBed,
     checkoutResident,
+    toggleBedOccupancyAdmin,
     confirmBooking,
     lastBooking,
   };

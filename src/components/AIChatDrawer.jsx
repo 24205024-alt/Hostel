@@ -33,6 +33,10 @@ const ADMIN_PROMPTS = [
 
 export default function AIChatDrawer() {
   const {
+    activeRole,
+    setActiveRole,
+    isAiDrawerOpen: isOpen,
+    setIsAiDrawerOpen: setIsOpen,
     rooms,
     residents,
     tickets,
@@ -44,8 +48,6 @@ export default function AIChatDrawer() {
   } = useHostel();
   const navigate = useNavigate();
 
-  const [isOpen, setIsOpen] = useState(false);
-  const [activeRole, setActiveRole] = useState('guest'); // 'guest' | 'admin'
   const [input, setInput] = useState('');
   const [isThinking, setIsThinking] = useState(false);
   const [messages, setMessages] = useState([

@@ -28,6 +28,8 @@ const TICKET_TABS = ['All', 'Open', 'In Progress', 'Resolved'];
 
 export default function AdminPage() {
   const {
+    activeRole,
+    setActiveRole,
     rooms,
     residents,
     assignResidentBed,
@@ -141,6 +143,34 @@ export default function AdminPage() {
     setCopiedId(id);
     setTimeout(() => setCopiedId(null), 1800);
   };
+
+  if (activeRole === 'guest') {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-20 sm:px-6 animate-fadeIn">
+        <div className="card-elevated p-8 text-center">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-teal-500 text-white shadow-lg shadow-indigo-600/20">
+            <ShieldCheck className="h-7 w-7" />
+          </div>
+          <h1 className="mt-4 font-display text-2xl font-extrabold text-slate-900">
+            Warden Access Required
+          </h1>
+          <p className="mt-2 text-sm text-slate-500">
+            You are currently viewing HavenStay in <strong>Guest / Resident</strong>{' '}
+            mode. Switch to <strong>Warden / Admin</strong> mode to access live
+            occupancy metrics, resident dues, and the housekeeping queue.
+          </p>
+          <button
+            type="button"
+            onClick={() => setActiveRole('admin')}
+            className="btn-ai mt-6 px-6 py-3 text-sm"
+          >
+            <Sparkles className="h-4 w-4" />
+            <span>Switch to Warden / Admin Mode</span>
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 animate-fadeIn">

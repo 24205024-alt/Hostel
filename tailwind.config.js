@@ -29,6 +29,18 @@ export default {
           '0%': { opacity: '0', transform: 'translateX(28px)' },
           '100%': { opacity: '1', transform: 'translateX(0)' },
         },
+        slideInLeft: {
+          '0%': { opacity: '0', transform: 'translateX(-24px)' },
+          '100%': { opacity: '1', transform: 'translateX(0)' },
+        },
+        pulseGlow: {
+          '0%, 100%': {
+            boxShadow: '0 0 0 0 rgba(79, 70, 229, 0.35)',
+          },
+          '50%': {
+            boxShadow: '0 0 0 10px rgba(13, 148, 136, 0)',
+          },
+        },
         pulseSoft: {
           '0%, 100%': {
             boxShadow: '0 0 0 0 rgba(13, 148, 136, 0.45)',
@@ -55,6 +67,8 @@ export default {
         fadeIn: 'fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards',
         slideUp: 'slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards',
         slideInRight: 'slideInRight 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+        slideInLeft: 'slideInLeft 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+        pulseGlow: 'pulseGlow 2.2s infinite ease-in-out',
         pulseSoft: 'pulseSoft 2s infinite ease-in-out',
         heroZoom: 'heroZoom 22s ease-in-out infinite alternate',
         shimmer: 'shimmer 1.6s infinite linear',

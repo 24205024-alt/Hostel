@@ -3,7 +3,14 @@ import { BedSingle, Check, Lock, Sparkles, Sun } from 'lucide-react';
 import { useHostel } from '../context/HostelContext';
 
 export default function BedSelector({ room }) {
-  const { selectedBeds, toggleBedSelection, formatPrice } = useHostel();
+  const {
+    activeRole,
+    selectedBeds,
+    toggleBedSelection,
+    toggleBedOccupancyAdmin,
+    formatPrice,
+  } = useHostel();
+  const isAdmin = activeRole === 'admin';
 
   const isSelected = (bedId) =>
     selectedBeds.some((item) => item.bedId === bedId);
@@ -18,8 +25,9 @@ export default function BedSelector({ room }) {
             Interactive Bed Map · Room {room.code}
           </h4>
           <p className="text-xs text-slate-500">
-            Click any available bunk to reserve your exact spot ({availableCount}{' '}
-            of {room.beds.length} open)
+            {isAdmin
+              ? `Warden Mode: Click any bed to assign or vacate (${availableCount} of ${room.beds.length} open)`
+              : `Click any available bunk to reserve your exact spot (${availableCount} of ${room.beds.length} open)`}
           </p>
         </div>
 
@@ -59,14 +67,27 @@ export default function BedSelector({ room }) {
             <button
               key={bed.id}
               type="button"
-              disabled={occupied}
-              onClick={() => toggleBedSelection(room, bed)}
+              disabled={occupied && !isAdmin}
+              title={
+                isAdmin
+                  ? occupied
+                    ? `Occupied by ${bed.resident || 'Resident'} — Click to vacate`
+                    : 'Available — Click to assign walk-in resident'
+                  : undefined
+              }
+              onClick={() =>
+                isAdmin
+                  ? toggleBedOccupancyAdmin(room.id, bed.id)
+                  : toggleBedSelection(room, bed)
+              }
               aria-label={`Bed ${bed.label} ${bed.tier} - ${
                 occupied ? 'Occupied' : selected ? 'Selected' : 'Available'
               }`}
               className={`group relative flex items-center justify-between rounded-xl border p-3.5 text-left transition-all duration-200 ${
                 occupied
-                  ? 'cursor-not-allowed border-stone-200 bg-stone-100/80 text-slate-400 opacity-75'
+                  ? isAdmin
+                    ? 'cursor-pointer border-amber-300 bg-amber-50/70 text-slate-800 hover:scale-[1.03] hover:border-rose-400 active:scale-95'
+                    : 'cursor-not-allowed border-stone-200 bg-stone-100/80 text-slate-400 opacity-75'
                   : selected
                   ? 'border-teal-600 bg-gradient-to-br from-teal-600 to-emerald-500 text-white shadow-md shadow-teal-600/20 animate-pulseSoft hover:scale-[1.03] active:scale-95'
                   : 'border-[#E7E5E4] bg-white text-slate-800 shadow-sm hover:scale-105 hover:border-teal-500 hover:shadow-md active:scale-95'

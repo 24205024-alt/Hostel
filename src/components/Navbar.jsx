@@ -1,162 +1,144 @@
-import React, { useState } from 'react';
-import { NavLink, Link } from 'react-router-dom';
+import React from 'react';
+import { Link } from 'react-router-dom';
 import {
-  BedDouble,
-  Building2,
-  CalendarCheck,
-  KeyRound,
-  LayoutDashboard,
   Menu,
   Shield,
-  X,
+  ShieldAlert,
+  Sparkles,
+  User,
 } from 'lucide-react';
 import { useHostel } from '../context/HostelContext';
 
-const NAV_ITEMS = [
-  { to: '/', label: 'Overview', icon: Building2, end: true },
-  { to: '/rooms', label: 'Rooms & Beds', icon: BedDouble },
-  { to: '/book', label: 'Book & Check-In', icon: CalendarCheck },
-  { to: '/my-stay', label: 'My Stay', icon: KeyRound },
-  { to: '/admin', label: 'Warden Admin', icon: LayoutDashboard },
-];
-
-export default function Navbar() {
-  const { currency, setCurrency, selectedBeds } = useHostel();
-  const [mobileOpen, setMobileOpen] = useState(false);
+export default function Navbar({ onOpenMobileSidebar }) {
+  const {
+    activeRole,
+    setActiveRole,
+    setIsAiDrawerOpen,
+    currency,
+    setCurrency,
+  } = useHostel();
 
   return (
-    <header className="sticky top-0 z-40 glass-nav transition-all duration-300">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-        {/* Brand */}
-        <Link
-          to="/"
-          className="group flex items-center gap-2.5 focus:outline-none"
-        >
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-teal-600 to-emerald-500 text-white shadow-md shadow-teal-600/20 transition-transform duration-300 group-hover:scale-105 group-hover:rotate-3">
-            <Shield className="h-5 w-5" />
-          </div>
-          <div className="leading-tight">
-            <span className="font-display text-lg font-extrabold tracking-tight text-slate-900">
-              Haven<span className="text-teal-600">Stay</span>
-            </span>
-            <p className="text-[11px] font-medium text-slate-500">
-              Indiranagar · Co-Living
-            </p>
-          </div>
-        </Link>
+    <header className="sticky top-0 z-40 backdrop-blur-md bg-white/80 border-b border-stone-200">
+      <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        {/* Left: Mobile Sidebar Toggle + Brand */}
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={onOpenMobileSidebar}
+            aria-label="Open navigation sidebar"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-stone-200 bg-white text-slate-700 transition hover:bg-stone-50 active:scale-95 lg:hidden"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
 
-        {/* Desktop Nav */}
-        <nav
-          aria-label="Primary Navigation"
-          className="hidden items-center gap-1 rounded-2xl border border-[#E7E5E4]/80 bg-stone-100/70 p-1 lg:flex"
-        >
-          {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={end}
-              className={({ isActive }) =>
-                `relative flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all duration-200 ${
-                  isActive
-                    ? 'bg-white text-teal-700 shadow-sm ring-1 ring-slate-900/5'
-                    : 'text-slate-600 hover:bg-white/60 hover:text-slate-900'
-                }`
-              }
-            >
-              <Icon className="h-3.5 w-3.5" />
-              <span>{label}</span>
-              {to === '/book' && selectedBeds.length > 0 && (
-                <span className="ml-0.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-teal-600 px-1 text-[10px] font-bold text-white">
-                  {selectedBeds.length}
-                </span>
-              )}
-            </NavLink>
-          ))}
-        </nav>
+          <Link to="/" className="group flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-teal-600 to-emerald-500 text-white shadow-md shadow-teal-600/20 transition-transform duration-300 group-hover:scale-105">
+              <Shield className="h-5 w-5" />
+            </div>
+            <div className="leading-tight">
+              <span className="font-display text-base sm:text-lg font-extrabold tracking-tight text-slate-900">
+                Haven<span className="text-teal-600">Stay</span>
+              </span>
+              <p className="hidden sm:block text-[11px] font-medium text-slate-500">
+                Indiranagar · AI Co-Living
+              </p>
+            </div>
+          </Link>
+        </div>
 
-        {/* Right Controls */}
-        <div className="flex items-center gap-2.5">
-          {/* Currency Switcher */}
+        {/* Center/Right: Interactive Role Switcher Pill, AI Trigger, Currency, Profile */}
+        <div className="flex items-center gap-2 sm:gap-3">
+          {/* Interactive Role Switcher Pill */}
           <div
             role="group"
-            aria-label="Select currency"
-            className="flex items-center rounded-xl border border-[#E7E5E4] bg-white p-0.5 text-xs font-semibold shadow-sm"
+            aria-label="Switch active role"
+            className="relative flex items-center rounded-full border border-stone-200 bg-stone-100 p-1"
           >
+            <div
+              className={`absolute top-1 bottom-1 w-[calc(50%-4px)] rounded-full transition-all duration-300 ease-out ${
+                activeRole === 'admin'
+                  ? 'translate-x-full bg-gradient-to-r from-indigo-600 to-teal-600 shadow-sm'
+                  : 'translate-x-0 bg-white shadow-sm'
+              }`}
+            />
+            <button
+              type="button"
+              onClick={() => setActiveRole('guest')}
+              className={`relative z-10 flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold transition-colors duration-200 ${
+                activeRole === 'guest' ? 'text-teal-700' : 'text-slate-500'
+              }`}
+            >
+              <User className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Guest / Resident</span>
+              <span className="sm:hidden">Guest</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveRole('admin')}
+              className={`relative z-10 flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold transition-colors duration-200 ${
+                activeRole === 'admin' ? 'text-white' : 'text-slate-500'
+              }`}
+            >
+              <ShieldAlert className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Warden / Admin</span>
+              <span className="sm:hidden">Admin</span>
+            </button>
+          </div>
+
+          {/* Quick AI Co-Pilot Trigger */}
+          <button
+            type="button"
+            onClick={() => setIsAiDrawerOpen(true)}
+            className="btn-ai px-3 py-2 text-xs"
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            <span className="hidden md:inline">AI Co-Pilot</span>
+          </button>
+
+          {/* Currency Switcher */}
+          <div className="hidden sm:flex items-center rounded-xl border border-stone-200 bg-white p-0.5 text-[11px] font-semibold">
             <button
               type="button"
               onClick={() => setCurrency('INR')}
-              className={`rounded-lg px-2.5 py-1 transition-all duration-200 ${
+              className={`rounded-lg px-2 py-1 transition ${
                 currency === 'INR'
-                  ? 'bg-teal-600 text-white shadow-sm'
+                  ? 'bg-teal-600 text-white'
                   : 'text-slate-500 hover:text-slate-900'
               }`}
             >
-              ₹ INR
+              ₹
             </button>
             <button
               type="button"
               onClick={() => setCurrency('USD')}
-              className={`rounded-lg px-2.5 py-1 transition-all duration-200 ${
+              className={`rounded-lg px-2 py-1 transition ${
                 currency === 'USD'
-                  ? 'bg-teal-600 text-white shadow-sm'
+                  ? 'bg-teal-600 text-white'
                   : 'text-slate-500 hover:text-slate-900'
               }`}
             >
-              $ USD
+              $
             </button>
           </div>
 
-          <Link
-            to="/rooms"
-            className="hidden sm:inline-flex btn-primary px-4 py-2 text-xs"
-          >
-            Reserve a Bed
-          </Link>
-
-          {/* Mobile Menu Button */}
-          <button
-            type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            aria-label="Toggle navigation menu"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#E7E5E4] bg-white text-slate-700 transition hover:bg-stone-50 lg:hidden"
-          >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile Drawer */}
-      {mobileOpen && (
-        <div className="animate-fadeIn border-t border-[#E7E5E4] bg-white/95 px-4 py-3 backdrop-blur-md lg:hidden">
-          <div className="flex flex-col gap-1.5">
-            {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
-              <NavLink
-                key={to}
-                to={to}
-                end={end}
-                onClick={() => setMobileOpen(false)}
-                className={({ isActive }) =>
-                  `flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all ${
-                    isActive
-                      ? 'bg-teal-50 text-teal-700 ring-1 ring-teal-600/20'
-                      : 'text-slate-600 hover:bg-stone-100 hover:text-slate-900'
-                  }`
-                }
-              >
-                <span className="flex items-center gap-2.5">
-                  <Icon className="h-4 w-4" />
-                  {label}
-                </span>
-                {to === '/book' && selectedBeds.length > 0 && (
-                  <span className="rounded-full bg-teal-600 px-2 py-0.5 text-xs text-white">
-                    {selectedBeds.length} selected
-                  </span>
-                )}
-              </NavLink>
-            ))}
+          {/* User Profile Badge */}
+          <div className="hidden md:flex items-center gap-2 rounded-full border border-stone-200 bg-white py-1 pl-1.5 pr-3">
+            <div
+              className={`flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-bold text-white ${
+                activeRole === 'admin'
+                  ? 'bg-gradient-to-br from-indigo-600 to-teal-600'
+                  : 'bg-gradient-to-br from-teal-600 to-emerald-500'
+              }`}
+            >
+              {activeRole === 'admin' ? 'MK' : 'AS'}
+            </div>
+            <span className="text-xs font-semibold text-slate-700">
+              {activeRole === 'admin' ? 'Meenakshi K.' : 'Aarav S.'}
+            </span>
           </div>
         </div>
-      )}
+      </div>
     </header>
   );
 }

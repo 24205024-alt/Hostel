@@ -13,7 +13,7 @@ import { useHostel } from '../context/HostelContext';
 import BedSelector from './BedSelector';
 
 export default function RoomCard({ room, isExpanded, onToggleExpand, aiMatch }) {
-  const { formatPrice, selectedBeds } = useHostel();
+  const { activeRole, formatPrice, selectedBeds } = useHostel();
   const availableBeds = room.beds.filter((b) => b.status === 'available').length;
   const selectedInRoom = selectedBeds.filter((b) => b.roomId === room.id).length;
 
@@ -170,7 +170,13 @@ export default function RoomCard({ room, isExpanded, onToggleExpand, aiMatch }) 
                   : 'btn-primary px-5 py-2.5 text-xs'
               }
             >
-              <span>{isExpanded ? 'Hide Bed Map' : 'Select Your Bed'}</span>
+              <span>
+                {isExpanded
+                  ? 'Hide Bed Map'
+                  : activeRole === 'admin'
+                  ? 'Assign / Vacate Beds'
+                  : 'Select Your Bed'}
+              </span>
               <ChevronDown
                 className={`h-4 w-4 transition-transform duration-300 ${
                   isExpanded ? 'rotate-180' : ''

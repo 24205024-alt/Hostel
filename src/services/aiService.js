@@ -24,17 +24,18 @@ export function detectProvider(apiKey) {
     return {
       name: 'Groq',
       endpoint: 'https://api.groq.com/openai/v1/chat/completions',
-      model: 'llama-3.3-70b-versatile',
+      model: 'llama-3.1-8b-instant',
+      fallbackModel: 'llama-3.3-70b-versatile',
       format: 'openai',
     };
   }
   if (apiKey.startsWith('AIza')) {
     return {
       name: 'Google Gemini',
-      endpoint: `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(
+      endpoint: `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
         apiKey
       )}`,
-      model: 'gemini-2.0-flash',
+      model: 'gemini-2.5-flash',
       format: 'gemini',
     };
   }
@@ -42,7 +43,7 @@ export function detectProvider(apiKey) {
     return {
       name: 'OpenRouter',
       endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-      model: 'meta-llama/llama-3.3-70b-instruct:free',
+      model: 'openrouter/free',
       format: 'openai',
     };
   }
@@ -178,7 +179,7 @@ export async function callHostelAI({
         { role: 'user', content: userMessage },
       ];
 
-      const res = await fetch(provider.endpoint, {
+      let res = await fetch(provider.endpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -192,18 +193,39 @@ export async function callHostelAI({
         }),
       });
 
+      // Automatic fallback if primary Groq model returns model-not-found (400/404)
+      if (!res.ok && provider.fallbackModel && (res.status === 400 || res.status === 404)) {
+        res = await fetch(provider.endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${apiKey}`,
+          },
+          body: JSON.stringify({
+            model: provider.fallbackModel,
+            messages,
+            temperature: 0.4,
+            max_tokens: 500,
+          }),
+        });
+      }
+
       if (res.status === 429) {
         return {
           missingKey: false,
           error:
-            'AI rate limit reached. Please wait a few seconds and try again.',
+            'AI rate limit reached (429). Please wait a few seconds and try again.',
           text: '',
         };
       }
       if (res.status === 401) {
+        const errBody = await res.json().catch(() => ({}));
         return {
           missingKey: false,
-          error: 'Invalid API key. Please check VITE_AI_API_KEY in .env.',
+          error: `401 Invalid API Key: ${
+            errBody?.error?.message ||
+            'Your VITE_AI_API_KEY in .env was rejected or revoked. Please update it with a valid key.'
+          }`,
           text: '',
         };
       }
