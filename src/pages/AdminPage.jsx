@@ -21,6 +21,7 @@ import {
 import { useHostel } from '../context/HostelContext';
 import StatCard from '../components/StatCard';
 import Modal from '../components/Modal';
+import NotificationCenter from '../components/NotificationCenter';
 import { generateRentReminders } from '../utils/aiHelpers';
 
 const RESIDENT_FILTERS = ['All', 'Checked In', 'Check-In Today', 'Checked Out'];
@@ -574,6 +575,9 @@ export default function AdminPage() {
           })}
         </div>
       </section>
+
+      {/* 4. Real-Time Gmail + WhatsApp Notification Center */}
+      <NotificationCenter />
 
       {/* AI-Drafted Automated Rent Reminders Modal */}
       <Modal
